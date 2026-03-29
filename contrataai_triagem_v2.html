@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContratAI · Triagem de Candidatos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e10;
+    --surface: #13161a;
+    --surface2: #1a1e23;
+    --border: #252a30;
+    --border2: #2e3540;
+    --accent: #00e5a0;
+    --accent-dim: rgba(0,229,160,0.12);
+    --accent-glow: rgba(0,229,160,0.25);
+    --warn: #f5a623;
+    --warn-dim: rgba(245,166,35,0.12);
+    --danger: #ff5a5a;
+    --danger-dim: rgba(255,90,90,0.12);
+    --text: #e8ecf0;
+    --text2: #8a9aaa;
+    --text3: #4a5662;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-mark {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: #0c0e10;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .logo-text span { color: var(--accent); }
+
+  .header-badge {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-glow);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ── STEPPER ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    overflow: hidden;
+  }
+
+  .step-item {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .step-item.active {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--accent-glow);
+  }
+
+  .step-item.done {
+    color: var(--text2);
+  }
+
+  .step-num {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-item.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0c0e10;
+  }
+
+  .step-arrow { color: var(--text3); font-size: 10px; padding: 0 2px; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FORM ── */
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-group.full { grid-column: 1 / -1; }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    letter-spacing: 0.01em;
+  }
+
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a5662' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+  }
+
+  textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* ── BUTTONS ── */
+  .btn-row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0c0e10;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+  .btn-export {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    padding: 7px 14px;
+  }
+  .btn-export:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .warn-msg {
+    font-size: 11px;
+    color: var(--danger);
+    display: none;
+  }
+
+  /* ── PROMPT BOX ── */
+  .prompt-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'DM Mono', 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--text2);
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── LOADING ── */
+  .loading-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 40px 20px;
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+  }
+
+  /* ── OUTPUT CARD ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .result-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .result-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .result-meta {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .result-body { padding: 0; }
+
+  .result-row {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .r-label {
+    color: var(--text3);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-top: 2px;
+  }
+
+  .r-value { color: var(--text); line-height: 1.6; }
+
+  /* Score bar */
+  .score-wrap { display: flex; align-items: center; gap: 10px; }
+  .score-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: var(--border2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+  .badge-green { background: rgba(0,229,160,0.12); color: #00e5a0; border: 1px solid rgba(0,229,160,0.25); }
+  .badge-amber { background: rgba(245,166,35,0.12); color: #f5a623; border: 1px solid rgba(245,166,35,0.25); }
+  .badge-red   { background: rgba(255,90,90,0.12);  color: #ff5a5a; border: 1px solid rgba(255,90,90,0.25); }
+  .badge-gray  { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border2);
+    margin: 2px 2px 2px 0;
+  }
+
+  /* ── PROX STEP HIGHLIGHT ── */
+  .prox-box {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent-glow);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 0 20px 16px;
+  }
+
+  /* ── ERROR ── */
+  .error-box {
+    background: var(--danger-dim);
+    border: 1px solid rgba(255,90,90,0.25);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--danger);
+    line-height: 1.6;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* ── HOW TO USE ── */
+  .how-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.9;
+  }
+
+  /* ── EXPORT ROW ── */
+  .export-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .export-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-right: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  @media (max-width: 560px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .field-group.full { grid-column: 1; }
+    .result-row { grid-template-columns: 1fr; gap: 4px; }
+    .r-label { color: var(--text3); }
+    .app-header { padding: 12px 16px; }
+    .main { padding: 20px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-mark">C</div>
+  <div class="logo-text">Contrat<span>AI</span></div>
+  <div class="header-badge">✦ Triagem com IA</div>
+</header>
+
+<div class="main">
+
+  <!-- STEPPER -->
+  <div class="stepper">
+    <div class="step-item active" id="pill1">
+      <span class="step-num">1</span> Dados do candidato
+    </div>
+    <div class="step-arrow">›</div>
+    <div class="step-item" id="pill2">
+      <span class="step-num">2</span> Prompt gerado
+    </div>
+    <div class="step-arrow">›</div>
+    <div class="step-item" id="pill3">
+      <span class="step-num">3</span> Análise IA
+    </div>
+  </div>
+
+  <!-- ───── STEP 1 ───── -->
+  <div id="step1">
+    <div class="section-title">Novo candidato</div>
+    <div class="section-sub">Preencha os dados e a vaga. A IA analisa e devolve a ficha completa.</div>
+
+    <div class="card">
+      <div class="card-label">Dados básicos</div>
+      <div class="field-grid">
+        <div class="field-group">
+          <span class="field-label">Nome completo</span>
+          <input type="text" id="f_nome" placeholder="Ex: Ana Ferreira" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Cargo desejado</span>
+          <select id="f_cargo">
+            <option value="">Selecionar…</option>
+            <option>Recepcionista</option>
+            <option>Garçom / Garçonete</option>
+            <option>Cozinheiro(a)</option>
+            <option>Camareira</option>
+            <option>Barman / Bartender</option>
+            <option>Concierge</option>
+            <option>Auxiliar de cozinha</option>
+            <option>Gerente de A&B</option>
+            <option>Maître</option>
+            <option>Copeiro(a)</option>
+            <option>Sommelier</option>
+            <option>Chef de Partida</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Área</span>
+          <select id="f_area">
+            <option value="">Selecionar…</option>
+            <option>Hotelaria</option>
+            <option>Restaurante</option>
+            <option>Bar / Lounge</option>
+            <option>Eventos</option>
+            <option>Catering</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Tempo de experiência</span>
+          <select id="f_exp">
+            <option value="">Selecionar…</option>
+            <option>Sem experiência</option>
+            <option>0–1 ano</option>
+            <option>1–3 anos</option>
+            <option>3–5 anos</option>
+            <option>5+ anos</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Disponibilidade</span>
+          <select id="f_disp">
+            <option value="">Selecionar…</option>
+            <option>Imediato</option>
+            <option>15 dias</option>
+            <option>30 dias</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Turno preferido</span>
+          <select id="f_turno">
+            <option value="">Selecionar…</option>
+            <option>Manhã</option>
+            <option>Tarde</option>
+            <option>Noite</option>
+            <option>Integral</option>
+            <option>Flexível</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Pretensão salarial (R$)</span>
+          <input type="text" id="f_salario" placeholder="Ex: 1.800" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Último emprego</span>
+          <input type="text" id="f_ultimo" placeholder="Ex: Hotel Gran SP (2 anos)" />
+        </div>
+        <div class="field-group full">
+          <span class="field-label">Resumo de experiência (relato do candidato)</span>
+          <textarea id="f_resumo" placeholder="Ex: Trabalhei 2 anos como recepcionista no Hotel Gran SP, atendendo clientes internacionais, check-in/out, sistema Totvs. Inglês intermediário e curso de hospitalidade concluído."></textarea>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-label">Vaga sendo triada</div>
+      <div class="field-grid">
+        <div class="field-group">
+          <span class="field-label">Nome da vaga</span>
+          <input type="text" id="f_vaga" placeholder="Ex: Recepcionista Hotel 4 estrelas" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Empresa</span>
+          <input type="text" id="f_empresa" placeholder="Ex: Hotel Maravilha SP" />
+        </div>
+        <div class="field-group full">
+          <span class="field-label">Critérios prioritários da vaga</span>
+          <textarea id="f_criterios" placeholder="Ex: Priorizar candidatos com experiência em hotelaria 4 ou 5 estrelas, inglês intermediário no mínimo, disponibilidade imediata e experiência com Totvs. Valorizar formação em turismo."></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="generatePrompt()">Gerar prompt ↗</button>
+        <span class="warn-msg" id="form-warn">Preencha nome, cargo e área.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── STEP 2 ───── -->
+  <div id="step2" style="display:none">
+    <div class="section-title">Prompt gerado</div>
+    <div class="section-sub">Copie para usar externamente, ou clique em <strong>Analisar com IA</strong> para rodar direto aqui.</div>
+
+    <div class="card">
+      <div class="card-label">Prompt de triagem</div>
+      <div class="prompt-box" id="prompt-output">
+        <button class="copy-btn" onclick="copyPrompt()">Copiar</button>
+        <span id="prompt-text"></span>
+      </div>
+
+      <div class="error-box" id="api-error"></div>
+
+      <div class="loading-state" id="loading-state">
+        <div class="spinner"></div>
+        <div class="loading-text" id="loading-msg">Analisando candidato…</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-analyze" onclick="analyzeWithAI()">✦ Analisar com IA</button>
+        <button class="btn btn-ghost" onclick="goBack()">← Editar dados</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── STEP 3 ───── -->
+  <div id="step3" style="display:none">
+    <div class="section-title">Ficha de triagem</div>
+    <div class="section-sub" id="result-sub">Análise gerada pela IA para o candidato.</div>
+
+    <div class="result-card" id="result-card">
+      <div class="result-header">
+        <div>
+          <div class="result-name" id="out-nome-header">—</div>
+          <div class="result-meta" id="out-cargo-meta">—</div>
+        </div>
+        <span id="out-rec" class="badge badge-gray">—</span>
+      </div>
+
+      <div class="result-body">
+        <div class="result-row">
+          <span class="r-label">Nota IA</span>
+          <div class="r-value">
+            <div class="score-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill" id="bar-fill" style="width:0%;background:#00e5a0"></div></div>
+              <span class="score-num" id="out-score">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-row">
+          <span class="r-label">Resumo IA</span>
+          <span class="r-value" id="out-resumo">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="r-label">Pontos fortes</span>
+          <span class="r-value" id="out-fortes">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="r-label">Pontos de atenção</span>
+          <span class="r-value" id="out-fracos">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="r-label">Aderência à vaga</span>
+          <span class="r-value" id="out-aderencia">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="r-label">Tags sugeridas</span>
+          <span class="r-value" id="out-tags">—</span>
+        </div>
+      </div>
+
+      <div class="prox-box" id="out-prox">—</div>
+
+      <div class="export-row">
+        <span class="export-label">Exportar</span>
+        <button class="btn btn-export" onclick="exportJSON()">↓ JSON</button>
+        <button class="btn btn-export" onclick="exportPDF()">↓ PDF</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goBack()">← Editar dados</button>
+      <button class="btn btn-primary" onclick="resetAll()">Nova triagem ↗</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── State ───
+let lastResult = null;
+let candidateSnapshot = {};
+
+// ─── Utils ───
+function v(id){ return document.getElementById(id).value.trim() }
+
+function setStep(n){
+  ['step1','step2','step3'].forEach((s,i)=>{
+    document.getElementById(s).style.display = i+1===n ? 'block' : 'none'
+  })
+  for(let i=1;i<=3;i++){
+    const p = document.getElementById('pill'+i)
+    p.className = 'step-item' + (i===n ? ' active' : i<n ? ' done' : '')
+  }
+  window.scrollTo({top:0, behavior:'smooth'})
+}
+
+function goBack(){ setStep(1) }
+
+function resetAll(){
+  document.querySelectorAll('input,textarea').forEach(el => el.value='')
+  document.querySelectorAll('select').forEach(el => el.selectedIndex=0)
+  document.getElementById('api-error').style.display='none'
+  document.getElementById('loading-state').style.display='none'
+  lastResult = null
+  setStep(1)
+}
+
+// ─── Build Prompt ───
+function buildPrompt(){
+  const nome = v('f_nome'), cargo = v('f_cargo'), area = v('f_area')
+  const exp      = v('f_exp')      || 'não informado'
+  const disp     = v('f_disp')     || 'não informado'
+  const turno    = v('f_turno')    || 'não informado'
+  const salario  = v('f_salario')  || 'não informado'
+  const ultimo   = v('f_ultimo')   || 'não informado'
+  const resumo   = v('f_resumo')   || '(sem descrição)'
+  const vaga     = v('f_vaga')     || cargo + ' — ' + area
+  const empresa  = v('f_empresa')  || 'empresa cliente'
+  const criterios = v('f_criterios') || 'Avaliar de forma geral o perfil para a área de ' + area + '.'
+
+  return `Você é um especialista em recrutamento para hotelaria e restaurantes no Brasil. Analise o perfil do candidato abaixo e preencha todos os campos solicitados com precisão.
+
+─────────────────────────────────────
+CANDIDATO
+─────────────────────────────────────
+Nome: ${nome}
+Cargo desejado: ${cargo}
+Área: ${area}
+Experiência: ${exp}
+Último emprego: ${ultimo}
+Disponibilidade: ${disp}
+Turno: ${turno}
+Pretensão salarial: R$ ${salario}
+
+Relato do candidato:
+"${resumo}"
+
+─────────────────────────────────────
+VAGA SENDO TRIADA
+─────────────────────────────────────
+Vaga: ${vaga}
+Empresa: ${empresa}
+
+Critérios prioritários da vaga:
+${criterios}
+
+─────────────────────────────────────
+RETORNE EXATAMENTE NESTE FORMATO:
+─────────────────────────────────────
+NOTA IA: [número de 0.0 a 10.0]
+RECOMENDADO: [Sim / Não / Talvez]
+RESUMO IA: [2–3 frases objetivas sobre o perfil]
+PONTOS FORTES: [liste 3 pontos positivos com marcador •]
+PONTOS DE ATENÇÃO: [liste 2–3 riscos ou lacunas com marcador •]
+ADERÊNCIA À VAGA: [Alta / Média / Baixa] — [1 frase explicando o motivo]
+TAGS SUGERIDAS: [liste 3–5 tags separadas por vírgula, ex: inglês, hotelaria 4 estrelas, Totvs]
+PRÓXIMO PASSO: [Aprovado para envio / Agendar entrevista prévia / Solicitar mais informações / Rejeitar — com breve justificativa]
+
+Seja direto, objetivo e profissional. Não inclua nenhum texto fora do formato acima.`
+}
+
+// ─── Step 1 → Step 2 ───
+function generatePrompt(){
+  const nome = v('f_nome'), cargo = v('f_cargo'), area = v('f_area')
+  if(!nome || !cargo || !area){
+    document.getElementById('form-warn').style.display = 'inline'
+    return
+  }
+  document.getElementById('form-warn').style.display = 'none'
+
+  candidateSnapshot = {
+    nome, cargo, area,
+    exp: v('f_exp'), disp: v('f_disp'), turno: v('f_turno'),
+    salario: v('f_salario'), ultimo: v('f_ultimo'), resumo: v('f_resumo'),
+    vaga: v('f_vaga'), empresa: v('f_empresa'), criterios: v('f_criterios')
+  }
+
+  document.getElementById('prompt-text').textContent = buildPrompt()
+  document.getElementById('api-error').style.display = 'none'
+  document.getElementById('loading-state').style.display = 'none'
+  document.getElementById('btn-analyze').disabled = false
+  setStep(2)
+}
+
+function copyPrompt(){
+  const txt = document.getElementById('prompt-text').textContent
+  navigator.clipboard.writeText(txt).then(()=>{
+    const btn = document.querySelector('.copy-btn')
+    btn.textContent = '✓ Copiado'
+    setTimeout(()=> btn.textContent = 'Copiar', 2000)
+  })
+}
+
+// ─── API Call ───
+const LOADING_MSGS = [
+  'Lendo o perfil do candidato…',
+  'Cruzando com os critérios da vaga…',
+  'Avaliando pontos fortes e riscos…',
+  'Gerando ficha de triagem…'
+]
+
+async function analyzeWithAI(){
+  const btn = document.getElementById('btn-analyze')
+  const loadEl = document.getElementById('loading-state')
+  const msgEl = document.getElementById('loading-msg')
+  const errEl = document.getElementById('api-error')
+
+  btn.disabled = true
+  errEl.style.display = 'none'
+  loadEl.style.display = 'flex'
+
+  let msgIdx = 0
+  msgEl.textContent = LOADING_MSGS[0]
+  const msgTimer = setInterval(()=>{
+    msgIdx = (msgIdx+1) % LOADING_MSGS.length
+    msgEl.textContent = LOADING_MSGS[msgIdx]
+  }, 2200)
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: buildPrompt() }]
+      })
+    })
+
+    clearInterval(msgTimer)
+    loadEl.style.display = 'none'
+
+    if(!response.ok){
+      const err = await response.json().catch(()=>({}))
+      throw new Error(err.error?.message || `Erro HTTP ${response.status}`)
+    }
+
+    const data = await response.json()
+    const text = data.content?.map(b => b.text||'').join('') || ''
+
+    if(!text){ throw new Error('Resposta vazia da API.') }
+
+    parseAndRender(text)
+    btn.disabled = false
+
+  } catch(err){
+    clearInterval(msgTimer)
+    loadEl.style.display = 'none'
+    btn.disabled = false
+    errEl.style.display = 'block'
+    errEl.textContent = '⚠ ' + err.message + ' — Verifique sua conexão ou tente novamente.'
+  }
+}
+
+// ─── Parse & Render ───
+function parseField(text, key){
+  const regex = new RegExp(key + ':\\s*(.+?)(?=\\n[A-ZÇÕÃ][A-ZÇÕÂ ]+:|$)', 's')
+  const m = text.match(regex)
+  return m ? m[1].trim() : ''
+}
+
+function parseAndRender(text){
+  const nota       = parseField(text, 'NOTA IA')
+  const rec        = parseField(text, 'RECOMENDADO')
+  const resumo     = parseField(text, 'RESUMO IA')
+  const fortes     = parseField(text, 'PONTOS FORTES')
+  const fracos     = parseField(text, 'PONTOS DE ATENÇÃO')
+  const aderencia  = parseField(text, 'ADERÊNCIA À VAGA')
+  const tags       = parseField(text, 'TAGS SUGERIDAS')
+  const prox       = parseField(text, 'PRÓXIMO PASSO')
+
+  lastResult = { nota, rec, resumo, fortes, fracos, aderencia, tags, prox,
+    candidato: candidateSnapshot, geradoEm: new Date().toLocaleString('pt-BR') }
+
+  // Name + meta
+  document.getElementById('out-nome-header').textContent = candidateSnapshot.nome || '—'
+  document.getElementById('out-cargo-meta').textContent =
+    [candidateSnapshot.cargo, candidateSnapshot.area, candidateSnapshot.empresa]
+      .filter(Boolean).join(' · ')
+  document.getElementById('result-sub').textContent =
+    'Análise gerada pela IA · ' + new Date().toLocaleTimeString('pt-BR')
+
+  // Score bar
+  const score = parseFloat(nota) || 0
+  const pct   = Math.min(100, Math.max(0, score*10))
+  const color = score>=8 ? '#00e5a0' : score>=6.5 ? '#f5a623' : '#ff5a5a'
+  document.getElementById('out-score').textContent = nota || '—'
+  document.getElementById('out-score').style.color = color
+  setTimeout(()=>{
+    document.getElementById('bar-fill').style.width = pct+'%'
+    document.getElementById('bar-fill').style.background = color
+  }, 100)
+
+  // Recommended badge
+  const recEl = document.getElementById('out-rec')
+  const recClean = rec.toLowerCase()
+  recEl.textContent = rec || '—'
+  recEl.className = 'badge ' +
+    (recClean.includes('sim')   ? 'badge-green' :
+     recClean.includes('talvez')? 'badge-amber' :
+     recClean.includes('não')   ? 'badge-red'   : 'badge-gray')
+
+  // Text fields
+  document.getElementById('out-resumo').textContent    = resumo   || '—'
+  document.getElementById('out-fortes').innerHTML      = fortes   ? fortes.replace(/\n/g,'<br>') : '—'
+  document.getElementById('out-fracos').innerHTML      = fracos   ? fracos.replace(/\n/g,'<br>') : '—'
+  document.getElementById('out-aderencia').textContent = aderencia|| '—'
+  document.getElementById('out-prox').textContent      = prox     || '—'
+
+  // Tags
+  const tagList = tags.split(',').map(t=>t.trim()).filter(Boolean)
+  document.getElementById('out-tags').innerHTML =
+    tagList.map(t=>`<span class="tag">${t}</span>`).join('')
+
+  setStep(3)
+}
+
+// ─── Export JSON ───
+function exportJSON(){
+  if(!lastResult){ alert('Sem resultado para exportar.'); return }
+  const blob = new Blob([JSON.stringify(lastResult, null, 2)], {type:'application/json'})
+  const url  = URL.createObjectURL(blob)
+  const a    = document.createElement('a')
+  const nome = (candidateSnapshot.nome||'candidato').replace(/\s+/g,'_').toLowerCase()
+  a.href = url
+  a.download = `contrataai_${nome}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// ─── Export PDF ───
+function exportPDF(){
+  if(!lastResult){ alert('Sem resultado para exportar.'); return }
+  const r = lastResult
+  const c = r.candidato || {}
+  const html = `
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+<title>ContratAI — Ficha de Triagem</title>
+<style>
+  body{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;color:#111;margin:0;padding:40px}
+  h1{font-size:22px;font-weight:700;margin-bottom:2px;color:#0c1a10}
+  .sub{font-size:11px;color:#666;margin-bottom:24px}
+  .badge{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:600;font-size:12px;margin-left:10px}
+  .badge-green{background:#d4fae8;color:#0a6640}
+  .badge-amber{background:#fff3cd;color:#7d5a00}
+  .badge-red{background:#ffe0e0;color:#8b1a1a}
+  table{width:100%;border-collapse:collapse;margin-bottom:20px}
+  td{padding:9px 12px;border-bottom:1px solid #eee;vertical-align:top}
+  td:first-child{width:160px;font-weight:600;color:#555;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+  .tag{display:inline-block;background:#f0f0f0;padding:2px 8px;border-radius:10px;font-size:11px;margin:2px}
+  .prox{background:#e8f8f0;border-left:3px solid #2dbb6f;padding:10px 14px;font-weight:600;color:#0a6640;margin-top:8px}
+  .score-row{display:flex;align-items:center;gap:12px}
+  .score-bar{flex:1;height:8px;background:#eee;border-radius:4px;overflow:hidden}
+  .score-fill{height:100%;border-radius:4px}
+  .score-num{font-weight:700;font-size:16px}
+  .footer{margin-top:40px;font-size:10px;color:#aaa;border-top:1px solid #eee;padding-top:10px}
+</style></head><body>
+<h1>${c.nome||'—'} <span class="badge badge-${r.rec&&r.rec.toLowerCase().includes('sim')?'green':r.rec&&r.rec.toLowerCase().includes('talvez')?'amber':'red'}">${r.rec||'—'}</span></h1>
+<div class="sub">${[c.cargo,c.area,c.empresa].filter(Boolean).join(' · ')} · Gerado em ${r.geradoEm}</div>
+<table>
+  <tr><td>Nota IA</td><td>
+    <div class="score-row">
+      <div class="score-bar"><div class="score-fill" style="width:${Math.min(100,(parseFloat(r.nota)||0)*10)}%;background:${(parseFloat(r.nota)||0)>=8?'#2dbb6f':(parseFloat(r.nota)||0)>=6.5?'#f5a623':'#ff5a5a'}"></div></div>
+      <span class="score-num">${r.nota||'—'}</span>
+    </div>
+  </td></tr>
+  <tr><td>Resumo IA</td><td>${r.resumo||'—'}</td></tr>
+  <tr><td>Pontos fortes</td><td>${(r.fortes||'—').replace(/\n/g,'<br>')}</td></tr>
+  <tr><td>Pontos de atenção</td><td>${(r.fracos||'—').replace(/\n/g,'<br>')}</td></tr>
+  <tr><td>Aderência à vaga</td><td>${r.aderencia||'—'}</td></tr>
+  <tr><td>Tags sugeridas</td><td>${(r.tags||'').split(',').map(t=>`<span class="tag">${t.trim()}</span>`).join('')}</td></tr>
+  <tr><td>Experiência</td><td>${c.exp||'—'}</td></tr>
+  <tr><td>Disponibilidade</td><td>${c.disp||'—'}</td></tr>
+  <tr><td>Turno</td><td>${c.turno||'—'}</td></tr>
+  <tr><td>Pretensão</td><td>R$ ${c.salario||'—'}</td></tr>
+  <tr><td>Último emprego</td><td>${c.ultimo||'—'}</td></tr>
+</table>
+<div class="prox">Próximo passo: ${r.prox||'—'}</div>
+<div class="footer">ContratAI · Triagem automatizada com IA · ${r.geradoEm}</div>
+</body></html>`
+
+  const w = window.open('', '_blank')
+  w.document.write(html)
+  w.document.close()
+  setTimeout(()=>{ w.focus(); w.print() }, 500)
+}
+</script>
+</body>
+</html>
